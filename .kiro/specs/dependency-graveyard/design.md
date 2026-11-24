@@ -482,3 +482,41 @@ Properties P1–P13 above map directly to fast-check tests. Each runs with `{ nu
 ### No snapshot tests in `src/core/`
 
 All assertions use specific values or invariants. Snapshot tests are forbidden in `src/core/__tests__/`.
+
+---
+
+## Spec Corrections
+
+Corrections discovered during implementation via fast-check counterexamples. The design.md formula is updated; `design.md` is the authoritative source of truth.
+
+### Correction 1 — Tombstone threshold: use calendar-year arithmetic, not 365.25 × ms
+
+**Property affected:** P12 (Tombstone threshold is exactly 3 years)
+
+**Original design.md formula:** Tombstone if `ageMs >= 3 * 365.25 * 24 * 60 * 60 * 1000`
+
+**Fast-check counterexample:** `now = new Date("2027-03-01T00:00:00.000Z")`, `lastPublishDate = new Date("2024-03-01T00:00:00.000Z")` (exactly 3 calendar years before now). The ms-based formula gives `ageMs = 1095 * 86400000` (1095 days, no leap-year Feb in that range), while `3 * 365.25 days = 1095.75 days`. Since 1095 < 1095.75, the formula incorrectly classified the package as *not* a Tombstone.
+
+**Root cause:** `365.25` overestimates an average year by 0.25 days. For dates that fall across non-leap-year spans the actual elapsed days can be less than `3 × 365.25`.
+
+**Fix applied in `src/core/classify.ts`:** Replace the ms comparison with calendar arithmetic:
+```typescript
+const threshold = new Date(now);
+threshold.setFullYear(threshold.getFullYear() - 3);
+const isTombstone = lastPublishDate <= threshold;
+```
+This matches the product requirement "≥ 3 years from today" at day granularity, regardless of leap years.
+
+---
+
+### Correction 2 — P5 (Score monotonicity) property scope was too broad
+
+**Property affected:** P5 (Score is monotonic)
+
+**Original design.md statement:** "Adding a package with a higher threat weight than any existing package SHALL NOT decrease the haunting score."
+
+**Fast-check counterexample:** `creatures = [tombstone (weight=6)]`, `extra = ghost(majorsBehind=2, weight=4)`. Score before: `6/10×100 = 60`. Score after: `(6+4)/(2×10)×100 = 50`. Adding a *positive-weight* creature (4 > 0) decreased the score from 60 to 50.
+
+**Root cause:** The score formula is a *normalized average*, not a sum. Adding any lower-weight creature pulls the average down. The monotonicity guarantee only holds when the new creature's weight is strictly greater than all existing creatures' weights (so the average can only rise).
+
+**Fix applied in `src/core/__tests__/score.test.ts`:** The test now only adds creatures with weight 10 (zombie or critical vampire) to an array of creatures with weight ≤ 6. The property wording in `design.md` requirement 5.3 is correct as written ("higher threat weight than any existing package") — the test was interpreting "positive weight" as sufficient, which it is not. No change to the implementation was needed; only the test scope was tightened.
