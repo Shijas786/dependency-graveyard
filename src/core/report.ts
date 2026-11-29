@@ -58,6 +58,18 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/**
+ * Neutralises Markdown control characters in publisher-controlled strings
+ * (deprecation messages, advisory summaries) so a package author cannot
+ * inject links or forged formatting into an exported death certificate.
+ */
+function escapeMarkdown(text: string): string {
+  return text
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[\\`*_[\]()<>#|~^]/g, (ch) => '\\' + ch);
+}
+
+
 function creatureStatusSummary(creature: Creature): string {
   const kind = creature.classification.primaryKind;
   switch (kind) {
@@ -100,14 +112,14 @@ function formatCreatureSection(creature: Creature): string[] {
     lines.push('');
     lines.push('**Matched conditions:**');
     for (const cond of creature.classification.matchedConditions) {
-      lines.push(`- ${capitalize(cond.kind)}: ${cond.detail}`);
+      lines.push(`- ${capitalize(cond.kind)}: ${escapeMarkdown(cond.detail)}`);
     }
   }
 
   // Deprecation message
   if (creature.deprecationMessage) {
     lines.push('');
-    lines.push(`**Deprecation message:** ${creature.deprecationMessage}`);
+    lines.push(`**Deprecation message:** ${escapeMarkdown(creature.deprecationMessage)}`);
   }
 
   // CVEs
@@ -120,7 +132,7 @@ function formatCreatureSection(creature: Creature): string[] {
     for (const cve of creature.cves) {
       const cvss = cve.cvssScore != null ? cve.cvssScore.toFixed(1) : 'N/A';
       lines.push(
-        `| ${cve.id} | ${cve.summary} | ${capitalize(cve.severity)} | ${cvss} | [osv.dev](${cve.osvUrl}) |`
+        `| ${cve.id} | ${escapeMarkdown(cve.summary)} | ${capitalize(cve.severity)} | ${cvss} | [osv.dev](${cve.osvUrl}) |`
       );
     }
   }
