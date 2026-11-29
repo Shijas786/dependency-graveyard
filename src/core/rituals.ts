@@ -80,15 +80,19 @@ export function patchedManifest(originalJson: string, rituals: AppliedRitual[]):
     // only dependencies would leave the old package installed in development.
     // When the replacement already exists anywhere in the manifest, reuse its
     // pin so the two sections never drift to different versions.
-    const existingPin = (() => {
-      for (const obj of [manifest['dependencies'], manifest['devDependencies']]) {
-        if (obj != null && typeof obj === 'object' && !Array.isArray(obj)) {
-          const pin = (obj as Record<string, string>)[installName];
-          if (typeof pin === 'string') return pin;
-        }
-      }
-      return null;
-    })();
+    // Pin reuse applies only to replacement rituals: for a same-name upgrade
+    // the "existing pin" would be the very version we're replacing.
+    const existingPin = installName === packageName
+      ? null
+      : (() => {
+          for (const obj of [manifest['dependencies'], manifest['devDependencies']]) {
+            if (obj != null && typeof obj === 'object' && !Array.isArray(obj)) {
+              const pin = (obj as Record<string, string>)[installName];
+              if (typeof pin === 'string') return pin;
+            }
+          }
+          return null;
+        })();
     const versionToWrite = existingPin ?? patchedVersion;
     const patchWith = (obj: unknown): boolean => {
       if (obj == null || typeof obj !== 'object' || Array.isArray(obj)) return false;
