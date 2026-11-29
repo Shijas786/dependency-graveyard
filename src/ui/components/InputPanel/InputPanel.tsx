@@ -6,9 +6,9 @@ import type { ChangeEvent } from 'react';
 import './InputPanel.css';
 
 // Bundled samples (zero-network)
-import legacyJson from '../../data/samples/legacy.json';
-import midageJson from '../../data/samples/midage.json';
-import modernJson from '../../data/samples/modern.json';
+import legacyJson from '../../../data/samples/legacy.json';
+import midageJson from '../../../data/samples/midage.json';
+import modernJson from '../../../data/samples/modern.json';
 
 const MAX_FILE_SIZE = 1024 * 1024; // 1 MB
 

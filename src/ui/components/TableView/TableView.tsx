@@ -13,11 +13,6 @@ const KIND_ICON: Record<string, string> = {
   zombie: '🧟', vampire: '🧛', tombstone: '🪦', ghost: '👻', lantern: '🏮', unknown: '❓',
 };
 
-function formatDate(d: Date | null): string {
-  if (!d) return '—';
-  return d.toISOString().split('T')[0]!;
-}
-
 function formatDl(n: number | null): string {
   if (n == null) return '—';
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;

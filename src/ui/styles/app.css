@@ -1,0 +1,420 @@
+/* app.css — global app layout, only --dg-* tokens */
+
+/* ── App Shell ─────────────────────────────────────────────────────────── */
+
+.app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--dg-sky-deep);
+  color: var(--dg-text-primary);
+  font-family: var(--dg-font-ui);
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: var(--dg-surface);
+  border-bottom: 1px solid var(--dg-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 1rem;
+}
+
+.app-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.app-header-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.app-header-title {
+  font-size: var(--dg-text-lg);
+  font-weight: 700;
+  color: var(--dg-text-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.app-header-tagline {
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-muted);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.app-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.app-header-btn {
+  padding: 0.4rem 0.8rem;
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  border-radius: 8px;
+  color: var(--dg-text-muted);
+  font-size: var(--dg-text-sm);
+  font-family: var(--dg-font-ui);
+  cursor: pointer;
+  transition: all var(--dg-duration-fast) var(--dg-easing-spook);
+  white-space: nowrap;
+}
+
+.app-header-btn:hover,
+.app-header-btn:focus {
+  border-color: var(--dg-accent);
+  color: var(--dg-accent);
+  outline: 2px solid var(--dg-accent);
+  outline-offset: 2px;
+}
+
+.app-header-sound-btn--on {
+  border-color: var(--dg-accent);
+  color: var(--dg-accent);
+  background: var(--dg-surface-raised);
+}
+
+/* ── Main ──────────────────────────────────────────────────────────────── */
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+
+.hero-root {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--dg-border);
+}
+
+.hero-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 220px;
+  max-height: 340px;
+}
+
+.hero-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.hero-pitch {
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+  color: var(--dg-text-primary);
+  line-height: 1.4;
+  text-shadow: 0 2px 12px var(--dg-sky-deep);
+  margin: 0;
+}
+
+.hero-pitch code {
+  font-family: var(--dg-font-mono);
+  font-size: 0.9em;
+  color: var(--dg-accent);
+  background: rgba(10, 10, 26, 0.6);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+
+.hero-pitch-sub {
+  font-size: 0.75em;
+  color: var(--dg-text-muted);
+  font-weight: 400;
+  display: block;
+  margin-top: 0.4rem;
+}
+
+.hero-samples {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero-samples-label {
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.hero-samples-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hero-sample-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.9rem;
+  background: rgba(18, 18, 31, 0.85);
+  border: 1px solid var(--dg-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all var(--dg-duration-fast);
+  min-width: 100px;
+  backdrop-filter: blur(4px);
+}
+
+.hero-sample-btn:hover:not(:disabled),
+.hero-sample-btn:focus:not(:disabled) {
+  border-color: var(--dg-accent);
+  background: rgba(28, 28, 48, 0.95);
+  outline: 2px solid var(--dg-accent);
+  outline-offset: 2px;
+}
+
+.hero-sample-btn--doom:hover, .hero-sample-btn--doom:focus { border-color: var(--dg-vampire-crit); outline-color: var(--dg-vampire-crit); }
+.hero-sample-btn--mid:hover, .hero-sample-btn--mid:focus { border-color: var(--dg-ghost); outline-color: var(--dg-ghost); }
+.hero-sample-btn--safe:hover, .hero-sample-btn--safe:focus { border-color: var(--dg-lantern); outline-color: var(--dg-lantern); }
+
+.hero-sample-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hero-sample-icon {
+  font-size: 1.3rem;
+}
+
+.hero-sample-name {
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-primary);
+  font-weight: 600;
+}
+
+.hero-sample-desc {
+  font-size: 0.65rem;
+  color: var(--dg-text-muted);
+}
+
+/* ── Input panel wrapper ───────────────────────────────────────────────── */
+
+.app-input-wrap {
+  transition: all var(--dg-duration-base);
+}
+
+.app-input-wrap--compact {
+  /* After scan: use less vertical space */
+}
+
+/* ── Error banner ──────────────────────────────────────────────────────── */
+
+.app-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(204, 26, 26, 0.1);
+  border: 1px solid var(--dg-danger);
+  border-radius: 10px;
+  color: var(--dg-text-primary);
+  font-size: var(--dg-text-sm);
+}
+
+.app-error-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.app-error-retry {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0.4rem 0.9rem;
+  background: var(--dg-danger);
+  color: var(--dg-text-primary);
+  border: none;
+  border-radius: 6px;
+  font-size: var(--dg-text-sm);
+  cursor: pointer;
+  font-family: var(--dg-font-ui);
+  transition: opacity var(--dg-duration-fast);
+}
+
+.app-error-retry:hover,
+.app-error-retry:focus {
+  opacity: 0.85;
+  outline: 2px solid var(--dg-danger);
+  outline-offset: 2px;
+}
+
+/* ── Loading state ─────────────────────────────────────────────────────── */
+
+.app-loading {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+}
+
+.app-loading-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.app-loading-text strong {
+  font-size: var(--dg-text-base);
+  color: var(--dg-text-primary);
+}
+
+.app-loading-pkg {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-muted);
+  font-family: var(--dg-font-mono);
+}
+
+/* ── Results area ──────────────────────────────────────────────────────── */
+
+.app-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ── What-if banner ────────────────────────────────────────────────────── */
+
+.app-whatif-banner {
+  padding: 0.5rem 1rem;
+  background: rgba(122, 90, 248, 0.12);
+  border: 1px solid var(--dg-accent);
+  border-radius: 8px;
+  font-size: var(--dg-text-sm);
+  color: var(--dg-accent);
+  text-align: center;
+}
+
+/* ── Warnings accordion ────────────────────────────────────────────────── */
+
+.app-warnings {
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+}
+
+.app-warnings-summary {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.app-warnings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.app-warnings-summary:hover {
+  color: var(--dg-text-primary);
+}
+
+.app-warnings-list {
+  margin: 0.6rem 0 0 1.25rem;
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-muted);
+  line-height: 1.6;
+}
+
+.app-warnings-list code {
+  font-family: var(--dg-font-mono);
+  color: var(--dg-accent);
+  background: var(--dg-surface);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .app-main {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .app-header {
+    padding: 0.6rem 1rem;
+  }
+
+  .app-header-title {
+    font-size: var(--dg-text-base);
+  }
+
+  .app-header-tagline {
+    display: none;
+  }
+
+  .hero-content {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .hero-pitch {
+    font-size: 1rem;
+  }
+
+  .hero-samples-row {
+    gap: 0.35rem;
+  }
+
+  .hero-sample-btn {
+    min-width: 80px;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .app-loading {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-header-tagline {
+    display: none;
+  }
+  .hero-samples-row {
+    flex-direction: column;
+    align-items: center;
+  }
+}
