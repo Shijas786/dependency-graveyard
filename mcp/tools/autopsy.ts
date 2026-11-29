@@ -82,7 +82,7 @@ export async function runAutopsy(
     latestVersion,
     lastPublishDate: p.lastPublishDate,
     weeklyDownloads,
-    deprecationMessage: p.installedVersionDeprecated,
+    deprecationMessage: p.deprecatedVersions[installedVersion] ?? null,
     cves,
     majorsBehind: majors,
   };

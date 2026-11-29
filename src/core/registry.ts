@@ -31,6 +31,18 @@ function isSupportedSpec(spec: string): boolean {
 // ---------------------------------------------------------------------------
 
 /**
+ * npm package name validation per npm naming rules: lowercase, URL-safe,
+ * optional @scope/ prefix. Names failing this can never resolve on the
+ * registry — and must never be interpolated into shell commands.
+ */
+const NPM_NAME_RE = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
+
+export function isValidPackageName(name: string): boolean {
+  return name.length > 0 && name.length <= 214 && NPM_NAME_RE.test(name);
+}
+
+
+/**
  * Parse raw package.json text into a list of dependency entries.
  * Returns PARSE_ERROR on invalid JSON, NO_DEPENDENCIES if neither
  * dependencies nor devDependencies is present.
@@ -91,6 +103,10 @@ export function parseManifest(text: string): Result<ParsedManifest, AppError> {
   for (const [name, spec] of Object.entries(depsObj)) {
     if (typeof spec !== 'string') continue;
     seen.add(name);
+    if (!isValidPackageName(name)) {
+      skipped.push({ name, reason: 'Invalid package name' });
+      continue;
+    }
     if (!isSupportedSpec(spec)) {
       skipped.push({ name, reason: `Unsupported version spec: "${spec}"` });
       continue;
@@ -103,6 +119,10 @@ export function parseManifest(text: string): Result<ParsedManifest, AppError> {
     if (typeof spec !== 'string') continue;
     if (seen.has(name)) continue; // prefer the dependencies entry
     seen.add(name);
+    if (!isValidPackageName(name)) {
+      skipped.push({ name, reason: 'Invalid package name' });
+      continue;
+    }
     if (!isSupportedSpec(spec)) {
       skipped.push({ name, reason: `Unsupported version spec: "${spec}"` });
       continue;
@@ -240,6 +260,13 @@ export async function fetchPackument(
     }
   }
 
+  const deprecatedVersions: Record<string, string> = {};
+  for (const [ver, info] of Object.entries(packument.versions ?? {})) {
+    if (info != null && typeof info.deprecated === 'string' && info.deprecated) {
+      deprecatedVersions[ver] = info.deprecated;
+    }
+  }
+
   return {
     ok: true,
     value: {
@@ -248,6 +275,7 @@ export async function fetchPackument(
       lastPublishDate,
       installedVersionDeprecated: null, // filled in by caller after resolving version
       allVersionDates,
+      deprecatedVersions,
     },
   };
 }

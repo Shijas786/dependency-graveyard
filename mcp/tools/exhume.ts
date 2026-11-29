@@ -96,7 +96,7 @@ export async function runExhume(
             latestVersion,
             lastPublishDate: p.lastPublishDate,
             weeklyDownloads: null, // filled below
-            deprecationMessage: p.installedVersionDeprecated,
+            deprecationMessage: p.deprecatedVersions[installedVersion] ?? null,
             cves: [],
             majorsBehind: majors,
           },
@@ -121,7 +121,8 @@ export async function runExhume(
     const osvResult = await fetchVulnerabilities(osvQueries, fetcher);
     if (osvResult.ok) {
       for (const [key, cves] of osvResult.value.entries()) {
-        const [name] = key.split('@');
+        const at = key.lastIndexOf('@');
+        const name = at > 0 ? key.slice(0, at) : key;
         if (!name) continue;
         const existing = factsMap.get(name);
         if (existing?.ok) {

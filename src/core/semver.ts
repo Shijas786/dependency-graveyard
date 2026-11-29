@@ -28,18 +28,18 @@ export function stripRange(versionSpec: string): string | null {
     return null;
   }
 
-  // Handle range expressions like ">=1.0.0 <2.0.0" — take the first part
-  const spaceIdx = spec.indexOf(' ');
-  const firstPart = spaceIdx === -1 ? spec : spec.slice(0, spaceIdx);
-
-  const stripped = firstPart.replace(RANGE_PREFIX_RE, '');
-
-  // Basic validation: must start with a digit
-  if (!/^\d/.test(stripped)) {
-    return null;
+  // Handle range expressions like ">=1.0.0 <2.0.0" or "> 1.2.3": scan each
+  // space-separated part and take the first one that yields a usable version.
+  // Note: for a bare '>' boundary the excluded boundary version itself is the
+  // best available approximation (exact resolution needs the full packument).
+  for (const part of spec.split(/\s+/)) {
+    const stripped = part.replace(RANGE_PREFIX_RE, '');
+    if (/^\d/.test(stripped)) {
+      return stripped;
+    }
   }
 
-  return stripped;
+  return null;
 }
 
 /**

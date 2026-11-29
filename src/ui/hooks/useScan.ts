@@ -236,14 +236,6 @@ export function useScan(): ScanState & { scan: (json: string) => void; reset: ()
 
       const packument = packumentResult.value;
 
-      // Check deprecation on installed version
-      let deprecationMessage: string | null = null;
-      // Note: fetchPackument doesn't return per-version deprecated field directly
-      // We re-check through a targeted fetch - but packument.installedVersionDeprecated
-      // is already populated; for now we use a simplified approach
-      // by checking if the installed version matches and the deprecated field was set.
-      // The full packument deprecation check is handled in a separate mini-fetch.
-
       // Fetch downloads (non-blocking, tolerate failure)
       const downloadsResult = await fetchWeeklyDownloads(entry.name, browserFetcher);
       const weeklyDownloads = downloadsResult.ok ? downloadsResult.value : null;
@@ -252,9 +244,7 @@ export function useScan(): ScanState & { scan: (json: string) => void; reset: ()
       const osvKey = `${entry.name}@${installedVersion}`;
       const cves = osvMap.get(osvKey) ?? [];
 
-      // Fetch per-version deprecated field from packument
-      // We need to re-fetch the packument with version detail for deprecation
-      deprecationMessage = await fetchDeprecation(entry.name, installedVersion, browserFetcher);
+      const deprecationMessage = packument.deprecatedVersions[installedVersion] ?? null;
 
       const behind = majorsBehind(installedVersion, packument.latestVersion);
 
@@ -275,30 +265,4 @@ export function useScan(): ScanState & { scan: (json: string) => void; reset: ()
   }, []);
 
   return { ...state, scan, reset };
-}
-
-/**
- * Fetch the deprecated field for a specific installed version.
- * Returns the deprecation message string, or null if not deprecated.
- * Tolerates failures silently.
- */
-async function fetchDeprecation(
-  name: string,
-  installedVersion: string,
-  fetcher: Fetcher
-): Promise<string | null> {
-  try {
-    const url = `https://registry.npmjs.org/${encodeURIComponent(name)}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10_000);
-    const response = await fetcher(url, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!response.ok) return null;
-    const data = await response.json() as {
-      versions?: Record<string, { deprecated?: string }>;
-    };
-    return data.versions?.[installedVersion]?.deprecated ?? null;
-  } catch {
-    return null;
-  }
 }

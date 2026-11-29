@@ -28,6 +28,7 @@ export interface PackumentSummary {
   lastPublishDate: Date;         // from time.modified
   installedVersionDeprecated: string | null; // deprecated field for installed ver
   allVersionDates: Record<string, Date>;     // version → publish date
+  deprecatedVersions: Record<string, string>; // version → deprecation message
 }
 
 /** All health data for one package, collected from all APIs */
