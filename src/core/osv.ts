@@ -42,6 +42,7 @@ interface OsvVulnSummary {
   aliases?: string[];
   summary?: string;
   severity?: OsvSeverityEntry[];
+  database_specific?: { severity?: string };
 }
 
 interface OsvQueryResult {
@@ -57,20 +58,67 @@ interface OsvQueryBatchResponse {
 // ---------------------------------------------------------------------------
 
 /**
- * Parses the numeric base score from a CVSS vector string.
- * OSV returns CVSS as a vector string; the base score is embedded as the
- * first numeric component after "CVSS:x.y/".
- * Returns null if parsing fails.
+ * Computes the CVSS 3.x base score from a vector string
+ * (e.g. "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H").
+ * Returns null if the vector is missing or unparseable.
  */
 function parseCvssScore(vectorString: string): number | null {
-  // Some OSV entries include the numeric score directly:
-  // "7.5" or "CVSS:3.1/AV:N/.../..." – we try both.
+  // Some OSV entries carry the numeric score directly
   const direct = parseFloat(vectorString);
-  if (!isNaN(direct) && direct >= 0 && direct <= 10) return direct;
+  if (!isNaN(direct) && direct >= 0 && direct <= 10 && !vectorString.includes('/')) {
+    return direct;
+  }
+  if (!vectorString.startsWith('CVSS:3')) return null;
 
-  // Try to extract from CVSS string — not straightforward from vector alone.
-  // OSV also provides a plain numeric score in some severity entries.
+  const metrics: Record<string, string> = {};
+  for (const part of vectorString.split('/').slice(1)) {
+    const [k, v] = part.split(':');
+    if (k && v) metrics[k] = v;
+  }
+  const { AV, AC, PR, UI, S, C, I, A } = metrics;
+  if (!AV || !AC || !PR || !UI || !S || !C || !I || !A) return null;
+
+  const av = { N: 0.85, A: 0.62, L: 0.55, P: 0.2 }[AV];
+  const ac = { L: 0.77, H: 0.44 }[AC];
+  const prU = { N: 0.85, L: 0.62, H: 0.27 }[PR];
+  const prC = { N: 0.85, L: 0.68, H: 0.5 }[PR];
+  const ui = { N: 0.85, R: 0.62 }[UI];
+  const cia = (m: string) => ({ H: 0.56, L: 0.22, N: 0 })[m];
+  if (av == null || ac == null || prU == null || ui == null) return null;
+  const pr = S === 'C' ? prC! : prU;
+  const cV = cia(C), iV = cia(I), aV = cia(A);
+  if (cV == null || iV == null || aV == null) return null;
+
+  const isc = 1 - (1 - cV) * (1 - iV) * (1 - aV);
+  const impact = S === 'C'
+    ? 7.52 * (isc - 0.029) - 3.25 * Math.pow(isc - 0.02, 15)
+    : 6.42 * isc;
+  const exploitability = 8.22 * av * ac * pr * ui;
+  if (impact <= 0) return 0;
+
+  const roundup = (x: number) => Math.ceil(x * 10 - 1e-9) / 10;
+  const base = S === 'C'
+    ? roundup(Math.min(1.08 * (impact + exploitability), 10))
+    : roundup(Math.min(impact + exploitability, 10));
+  return base;
+}
+
+/**
+ * Maps an OSV database_specific severity label (GitHub advisories use
+ * CRITICAL/HIGH/MODERATE/LOW) to a CveSeverity bucket, or null if unknown.
+ */
+function labelToSeverity(label: string | undefined): CveSeverity | null {
+  if (!label) return null;
+  const l = label.toLowerCase();
+  if (l === 'critical') return 'critical';
+  if (l === 'high') return 'high';
+  if (l === 'moderate' || l === 'medium') return 'medium';
+  if (l === 'low') return 'low';
   return null;
+}
+
+function severityRank(sev: CveSeverity): number {
+  return { low: 0, medium: 1, high: 2, critical: 3 }[sev];
 }
 
 // ---------------------------------------------------------------------------
@@ -88,10 +136,21 @@ function toCveRecord(vuln: OsvVulnSummary): CveRecord {
     }
   }
 
+  const cvssSeverity = cvssToSeverity(cvssScore);
+  const labelSeverity = labelToSeverity(vuln.database_specific?.severity);
+  // Take the more severe of the two signals; a missing CVSS score must not
+  // drag a known-critical advisory down to low.
+  const severity =
+    labelSeverity != null && severityRank(labelSeverity) > severityRank(cvssSeverity)
+      ? labelSeverity
+      : cvssScore != null
+        ? cvssSeverity
+        : (labelSeverity ?? 'low');
+
   return {
     id: vuln.id,
     summary: vuln.summary ?? vuln.id,
-    severity: cvssToSeverity(cvssScore),
+    severity,
     cvssScore,
     osvUrl: `${OSV_WEB_URL}/${vuln.id}`,
   };
@@ -198,14 +257,66 @@ async function fetchOsvBatch(
   }
 
   const resultMap = new Map<string, CveRecord[]>();
+  const bareIds = new Map<string, { key: string; index: number }>();
+
   for (let i = 0; i < batch.length; i++) {
     const pkg = batch[i]!;
     const key = `${pkg.name}@${pkg.version}`;
     const vulns = data.results[i]?.vulns ?? [];
-    resultMap.set(key, vulns.map(toCveRecord));
+    const records = vulns.map(toCveRecord);
+    // querybatch sometimes returns bare advisory IDs with no severity or
+    // summary; queue those for detail hydration so scoring stays accurate
+    vulns.forEach((v, index) => {
+      const hasSeverity = (v.severity?.length ?? 0) > 0 || v.database_specific?.severity != null;
+      if (!hasSeverity && records[index]) {
+        bareIds.set(v.id, { key, index });
+      }
+    });
+    resultMap.set(key, records);
+  }
+
+  if (bareIds.size > 0) {
+    const details = await fetchVulnDetails([...bareIds.keys()], fetcher);
+    for (const [id, detail] of details.entries()) {
+      const loc = bareIds.get(id);
+      if (!loc) continue;
+      const records = resultMap.get(loc.key);
+      if (records && records[loc.index]) {
+        records[loc.index] = detail;
+      }
+    }
   }
 
   return { ok: true, value: resultMap };
+}
+
+const DETAIL_CONCURRENCY = 6;
+const DETAIL_CAP = 60;
+
+/**
+ * Fetch full detail records for a list of OSV IDs with bounded concurrency.
+ * Entries that fail simply keep their minimal record.
+ */
+async function fetchVulnDetails(
+  ids: string[],
+  fetcher: Fetcher
+): Promise<Map<string, CveRecord>> {
+  const out = new Map<string, CveRecord>();
+  const capped = ids.slice(0, DETAIL_CAP);
+  for (let i = 0; i < capped.length; i += DETAIL_CONCURRENCY) {
+    const chunk = capped.slice(i, i + DETAIL_CONCURRENCY);
+    await Promise.all(
+      chunk.map(async id => {
+        const result = await fetchVulnDetail(id, fetcher);
+        if (result.ok) {
+          // Always keep the requested id — a malformed detail response must
+          // never produce a record with an undefined id or broken osvUrl.
+          out.set(id, { ...result.value, id, osvUrl: `${OSV_WEB_URL}/${id}` });
+        }
+      })
+    );
+  }
+  return out;
 }
 
 /**
