@@ -76,23 +76,32 @@ export function patchedManifest(originalJson: string, rituals: AppliedRitual[]):
       ? replacementName
       : packageName;
 
-    const patchDeps = (obj: unknown): boolean => {
+    // A package declared in both sections must be replaced in both — patching
+    // only dependencies would leave the old package installed in development.
+    // When the replacement already exists anywhere in the manifest, reuse its
+    // pin so the two sections never drift to different versions.
+    const existingPin = (() => {
+      for (const obj of [manifest['dependencies'], manifest['devDependencies']]) {
+        if (obj != null && typeof obj === 'object' && !Array.isArray(obj)) {
+          const pin = (obj as Record<string, string>)[installName];
+          if (typeof pin === 'string') return pin;
+        }
+      }
+      return null;
+    })();
+    const versionToWrite = existingPin ?? patchedVersion;
+    const patchWith = (obj: unknown): boolean => {
       if (obj == null || typeof obj !== 'object' || Array.isArray(obj)) return false;
       const depsObj = obj as Record<string, string>;
       if (!(packageName in depsObj)) return false;
       delete depsObj[packageName];
-      // Don't clobber an existing pin for the replacement package: upgrading a
-      // dependency the user never selected is worse than keeping its version.
       if (!(installName in depsObj)) {
-        depsObj[installName] = patchedVersion;
+        depsObj[installName] = versionToWrite;
       }
       return true;
     };
-
-    // A package declared in both sections must be replaced in both — patching
-    // only dependencies would leave the old package installed in development.
-    patchDeps(manifest['dependencies']);
-    patchDeps(manifest['devDependencies']);
+    patchWith(manifest['dependencies']);
+    patchWith(manifest['devDependencies']);
   }
 
   return JSON.stringify(manifest, null, 2);
