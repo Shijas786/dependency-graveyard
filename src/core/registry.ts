@@ -35,7 +35,9 @@ function isSupportedSpec(spec: string): boolean {
  * optional @scope/ prefix. Names failing this can never resolve on the
  * registry — and must never be interpolated into shell commands.
  */
-const NPM_NAME_RE = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
+// Note: uppercase is allowed for grandfathered legacy packages (e.g. JSONStream);
+// new publishes must be lowercase but old mixed-case names still resolve.
+const NPM_NAME_RE = /^(?:@[a-zA-Z0-9][a-zA-Z0-9._~-]*\/)?[a-zA-Z0-9][a-zA-Z0-9._~-]*$/;
 
 export function isValidPackageName(name: string): boolean {
   return name.length > 0 && name.length <= 214 && NPM_NAME_RE.test(name);
