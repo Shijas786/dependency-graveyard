@@ -1,0 +1,342 @@
+/* AutopsyModal.css — only --dg-* tokens, no hardcoded hex */
+
+.autopsy-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (min-width: 600px) {
+  .autopsy-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+}
+
+.autopsy-modal {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-border);
+  border-radius: 16px 16px 0 0;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -4px 40px rgba(0, 0, 0, 0.6);
+}
+
+@media (min-width: 600px) {
+  .autopsy-modal {
+    border-radius: 16px;
+    max-height: 80vh;
+  }
+}
+
+.autopsy-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--dg-border);
+  position: sticky;
+  top: 0;
+  background: var(--dg-surface);
+  z-index: 1;
+}
+
+.autopsy-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.autopsy-kind-icon {
+  font-size: 1.75rem;
+  flex-shrink: 0;
+}
+
+.autopsy-title {
+  font-size: var(--dg-text-xl);
+  color: var(--dg-text-primary);
+  margin: 0;
+  font-weight: 700;
+  word-break: break-all;
+  font-family: var(--dg-font-mono);
+}
+
+.autopsy-version {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-muted);
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+
+.autopsy-close {
+  background: none;
+  border: none;
+  color: var(--dg-text-muted);
+  cursor: pointer;
+  font-size: var(--dg-text-lg);
+  padding: 0.4rem;
+  border-radius: 6px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: color var(--dg-duration-fast), background var(--dg-duration-fast);
+}
+
+.autopsy-close:hover,
+.autopsy-close:focus {
+  color: var(--dg-text-primary);
+  background: var(--dg-surface-raised);
+  outline: 2px solid var(--dg-accent);
+}
+
+.autopsy-body {
+  padding: 1.25rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Stats grid */
+.autopsy-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 480px) {
+  .autopsy-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.autopsy-stat {
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.autopsy-stat dt {
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.25rem;
+}
+
+.autopsy-stat dd {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-primary);
+  font-weight: 600;
+  font-family: var(--dg-font-mono);
+}
+
+/* Section */
+.autopsy-section {
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+
+.autopsy-section h3 {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+
+.autopsy-section p {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-primary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.autopsy-deprecated {
+  border-color: var(--dg-zombie);
+}
+
+.autopsy-deprecated h3 {
+  color: var(--dg-zombie);
+}
+
+.autopsy-error {
+  border-color: var(--dg-danger);
+}
+
+/* CVEs */
+.autopsy-cves {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.autopsy-cve {
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--dg-border);
+  background: var(--dg-surface);
+}
+
+.cve-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.cve-severity {
+  font-size: var(--dg-text-xs);
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cve-severity--critical { background: var(--dg-vampire-crit); color: var(--dg-text-primary); }
+.cve-severity--high { background: var(--dg-vampire-high); color: var(--dg-text-primary); }
+.cve-severity--medium { background: var(--dg-vampire-med); color: var(--dg-text-primary); }
+.cve-severity--low { background: var(--dg-vampire-low); color: var(--dg-text-primary); }
+
+.cve-id {
+  font-family: var(--dg-font-mono);
+  font-size: var(--dg-text-xs);
+  color: var(--dg-accent);
+  text-decoration: none;
+}
+
+.cve-id:hover,
+.cve-id:focus {
+  text-decoration: underline;
+  outline: 2px solid var(--dg-accent);
+  border-radius: 2px;
+}
+
+.cve-cvss {
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-muted);
+  font-family: var(--dg-font-mono);
+}
+
+.cve-summary {
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Conditions */
+.autopsy-conditions {
+  margin: 0 0 0 1.25rem;
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-primary);
+  line-height: 1.6;
+}
+
+.autopsy-conditions li {
+  margin-bottom: 0.25rem;
+}
+
+/* Ritual */
+.autopsy-ritual {
+  border-color: var(--dg-accent);
+}
+
+.autopsy-ritual h3 {
+  color: var(--dg-accent);
+}
+
+.ritual-desc {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.ritual-command-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.ritual-command {
+  font-family: var(--dg-font-mono);
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-primary);
+  flex: 1;
+  word-break: break-all;
+}
+
+.ritual-copy-btn {
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  color: var(--dg-text-muted);
+  font-size: var(--dg-text-xs);
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--dg-duration-fast);
+}
+
+.ritual-copy-btn:hover,
+.ritual-copy-btn:focus {
+  border-color: var(--dg-accent);
+  color: var(--dg-accent);
+  outline: 2px solid var(--dg-accent);
+}
+
+.ritual-perform-btn {
+  margin-top: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--dg-accent);
+  color: var(--dg-text-primary);
+  border: none;
+  border-radius: 8px;
+  font-size: var(--dg-text-base);
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--dg-font-ui);
+  transition: background var(--dg-duration-fast), transform var(--dg-duration-fast);
+}
+
+.ritual-perform-btn:hover {
+  background: var(--dg-accent-hover);
+}
+
+.ritual-perform-btn:focus {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: 2px;
+}
+
+.ritual-perform-btn:active {
+  transform: scale(0.98);
+}
+
+.ritual-applied {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--dg-success);
+  color: var(--dg-text-primary);
+  border-radius: 6px;
+  font-size: var(--dg-text-sm);
+  opacity: 0.9;
+}

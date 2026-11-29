@@ -1,0 +1,56 @@
+:root {
+  /* Background & sky */
+  --dg-sky-deep:       #0a0a1a;
+  --dg-sky-horizon:    #1a0a2e;
+  --dg-ground:         #0d1a0d;
+  --dg-ground-mound:   #1a2e0d;
+
+  /* Creature palette */
+  --dg-tombstone:      #8a8a9a;
+  --dg-tombstone-text: #c8c8d8;
+  --dg-zombie:         #4a7a3a;
+  --dg-zombie-glow:    #7aaa5a40;
+  --dg-vampire-crit:   #cc1a1a;
+  --dg-vampire-high:   #e05a1a;
+  --dg-vampire-med:    #c8781a;
+  --dg-vampire-low:    #8a6a1a;
+  --dg-ghost:          #c8d8f080;
+  --dg-ghost-trail:    #a0b8e040;
+  --dg-lantern:        #f0c040;
+  --dg-lantern-glow:   #f0c04033;
+
+  /* UI chrome */
+  --dg-surface:        #12121f;
+  --dg-surface-raised: #1c1c30;
+  --dg-border:         #2a2a4a;
+  --dg-text-primary:   #e8e8f8;
+  --dg-text-muted:     #9090b0;
+  --dg-accent:         #7a5af8;
+  --dg-accent-hover:   #9b7fff;
+  --dg-danger:         #cc1a1a;
+  --dg-success:        #2a7a3a;
+
+  /* Score gradient */
+  --dg-score-safe:     #2a7a3a;
+  --dg-score-warn:     #c8781a;
+  --dg-score-doom:     #cc1a1a;
+
+  /* Typography */
+  --dg-font-ui:     system-ui, sans-serif;
+  --dg-font-grave:  'Georgia', 'Times New Roman', serif;
+  --dg-font-mono:   ui-monospace, 'Cascadia Code', monospace;
+
+  --dg-text-xs:   0.75rem;
+  --dg-text-sm:   0.875rem;
+  --dg-text-base: 1rem;
+  --dg-text-lg:   1.25rem;
+  --dg-text-xl:   1.5rem;
+  --dg-text-2xl:  2rem;
+
+  /* Motion */
+  --dg-duration-fast:   150ms;
+  --dg-duration-base:   300ms;
+  --dg-duration-slow:   600ms;
+  --dg-duration-crawl: 3000ms;
+  --dg-easing-spook:   cubic-bezier(0.4, 0, 0.2, 1);
+}
