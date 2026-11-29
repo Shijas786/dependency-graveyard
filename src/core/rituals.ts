@@ -81,11 +81,17 @@ export function patchedManifest(originalJson: string, rituals: AppliedRitual[]):
       const depsObj = obj as Record<string, string>;
       if (!(packageName in depsObj)) return false;
       delete depsObj[packageName];
-      depsObj[installName] = patchedVersion;
+      // Don't clobber an existing pin for the replacement package: upgrading a
+      // dependency the user never selected is worse than keeping its version.
+      if (!(installName in depsObj)) {
+        depsObj[installName] = patchedVersion;
+      }
       return true;
     };
 
-    if (patchDeps(manifest['dependencies'])) continue;
+    // A package declared in both sections must be replaced in both — patching
+    // only dependencies would leave the old package installed in development.
+    patchDeps(manifest['dependencies']);
     patchDeps(manifest['devDependencies']);
   }
 
