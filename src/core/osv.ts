@@ -257,7 +257,7 @@ async function fetchOsvBatch(
   }
 
   const resultMap = new Map<string, CveRecord[]>();
-  const bareIds = new Map<string, { key: string; index: number }>();
+  const bareIds = new Map<string, Array<{ key: string; index: number }>>();
 
   for (let i = 0; i < batch.length; i++) {
     const pkg = batch[i]!;
@@ -269,7 +269,9 @@ async function fetchOsvBatch(
     vulns.forEach((v, index) => {
       const hasSeverity = (v.severity?.length ?? 0) > 0 || v.database_specific?.severity != null;
       if (!hasSeverity && records[index]) {
-        bareIds.set(v.id, { key, index });
+        const locs = bareIds.get(v.id) ?? [];
+        locs.push({ key, index });
+        bareIds.set(v.id, locs);
       }
     });
     resultMap.set(key, records);
@@ -278,11 +280,11 @@ async function fetchOsvBatch(
   if (bareIds.size > 0) {
     const details = await fetchVulnDetails([...bareIds.keys()], fetcher);
     for (const [id, detail] of details.entries()) {
-      const loc = bareIds.get(id);
-      if (!loc) continue;
-      const records = resultMap.get(loc.key);
-      if (records && records[loc.index]) {
-        records[loc.index] = detail;
+      for (const loc of bareIds.get(id) ?? []) {
+        const records = resultMap.get(loc.key);
+        if (records && records[loc.index]) {
+          records[loc.index] = detail;
+        }
       }
     }
   }
