@@ -1,0 +1,183 @@
+/* Graveyard.css — scene layout, no hardcoded hex values */
+
+.graveyard-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+/* Score display */
+.score-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+}
+
+.score-moon-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
+
+.score-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.score-number {
+  font-size: var(--dg-text-2xl);
+  font-weight: 700;
+  font-family: var(--dg-font-ui);
+  line-height: 1;
+}
+
+.score-label {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-muted);
+  font-style: italic;
+}
+
+.score-info-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--dg-border);
+  background: var(--dg-surface);
+  color: var(--dg-text-muted);
+  font-size: var(--dg-text-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--dg-duration-fast), color var(--dg-duration-fast);
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.score-info-btn:hover,
+.score-info-btn:focus {
+  border-color: var(--dg-accent);
+  color: var(--dg-accent);
+  outline: 2px solid var(--dg-accent);
+  outline-offset: 2px;
+}
+
+/* Filter chips */
+.score-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  border: 1px solid var(--dg-border);
+  background: var(--dg-surface);
+  color: var(--dg-text-muted);
+  font-size: var(--dg-text-xs);
+  font-family: var(--dg-font-ui);
+  cursor: pointer;
+  transition: all var(--dg-duration-fast) var(--dg-easing-spook);
+}
+
+.filter-chip:hover,
+.filter-chip:focus {
+  border-color: var(--dg-accent);
+  color: var(--dg-accent);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dg-accent);
+}
+
+.filter-chip--active,
+.filter-chip[aria-pressed="true"] {
+  background: var(--dg-surface-raised);
+  border-color: var(--dg-accent);
+  color: var(--dg-text-primary);
+}
+
+.filter-chip-count {
+  background: var(--dg-surface-raised);
+  border-radius: 10px;
+  padding: 0 6px;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+}
+
+.filter-chip--active .filter-chip-count,
+.filter-chip[aria-pressed="true"] .filter-chip-count {
+  background: var(--dg-accent);
+  color: var(--dg-text-primary);
+}
+
+/* Chip colours per type */
+.filter-chip--zombie:hover, .filter-chip--zombie.filter-chip--active { border-color: var(--dg-zombie); color: var(--dg-zombie); }
+.filter-chip--vampire:hover, .filter-chip--vampire.filter-chip--active { border-color: var(--dg-vampire-crit); color: var(--dg-vampire-crit); }
+.filter-chip--tombstone:hover, .filter-chip--tombstone.filter-chip--active { border-color: var(--dg-tombstone); color: var(--dg-tombstone-text); }
+.filter-chip--ghost:hover, .filter-chip--ghost.filter-chip--active { border-color: var(--dg-text-primary); color: var(--dg-text-primary); }
+.filter-chip--lantern:hover, .filter-chip--lantern.filter-chip--active { border-color: var(--dg-lantern); color: var(--dg-lantern); }
+
+/* Scene wrapper */
+.graveyard-scene-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--dg-border);
+  min-height: 200px;
+}
+
+.graveyard-bg {
+  display: block;
+  width: 100%;
+  height: 220px;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.graveyard-scene-scroll {
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 70vh;
+  padding: 220px 1rem 2rem;
+  scroll-behavior: smooth;
+}
+
+.graveyard-scene {
+  display: block;
+  min-width: 100%;
+  overflow: visible;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .score-moon-wrap {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .score-filter-chips {
+    gap: 0.35rem;
+  }
+
+  .filter-chip {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.65rem;
+  }
+}

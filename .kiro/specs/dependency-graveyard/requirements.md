@@ -26,6 +26,10 @@ The application requires no backend, no API keys from the user, and no installat
 | **Display priority** | The rule for which creature type to show when a package matches multiple conditions: Zombie > Vampire > Tombstone > Ghost > Lantern. |
 | **Majors behind** | The number of major version increments between the installed version and the latest published version. |
 | **CVE** | A Common Vulnerabilities and Exposures record, here sourced from OSV (`api.osv.dev`). |
+| **Mort** | The app mascot: a friendly gravedigger ghost with a lantern. Appears in the header, loading state, empty state, and favicon. |
+| **Resurrection ritual (what-if)** | An interactive flow in the autopsy panel where the user performs a fix; the creature animates away and the haunting score updates in a what-if overlay. |
+| **Rituals tray** | A persistent tray listing all rituals performed in the current session, with copy-all and undo controls. |
+| **Rituals state** | The applied set of resurrection rituals for the current session; pure logic lives in `src/core/rituals.ts`. |
 
 ---
 
@@ -71,7 +75,7 @@ THE system SHALL proceed identically to requirement 1.1 with the fetched content
 WHEN a user selects a project from the curated sample list,  
 THE system SHALL load the corresponding `package.json` and begin scanning without additional user action.
 
-THE system SHALL provide at least four sample projects from well-known open-source repositories covering a range of dependency health states.
+THE system SHALL provide at least four sample projects from well-known open-source repositories covering a range of dependency health states. Three of these samples SHALL be bundled directly in `src/data/samples/` so they work in zero-network demo mode.
 
 ### 2. Parsing and Validation
 
@@ -132,6 +136,10 @@ THE system SHALL retrieve the last-week download count from `https://api.npmjs.o
 
 WHEN a package is marked Unknown due to a failed fetch,  
 THE system SHALL render it with a distinct "Unknown" visual state in the graveyard scene, show the error reason in its autopsy panel, and exclude it from the haunting score calculation.
+
+#### 3.8 Streaming results
+
+As each package's data resolves, THE system SHALL stream that creature into the scene immediately without waiting for all packages to finish. Network calls SHALL be limited to 6 concurrent.
 
 ### 4. Creature Classification
 
@@ -215,17 +223,17 @@ Adding a package with a higher threat weight than any existing package SHALL NOT
 
 #### 6.1 SVG scene
 
-THE system SHALL render the graveyard as an SVG scene with a dark sky, ground, and creature elements laid out across the scene.
+THE system SHALL render the graveyard as an SVG scene with a dark sky, ground, and creature elements laid out across the scene with rolling ground rows and depth (farther rows appear smaller and dimmer). The scene SHALL handle 150+ dependencies via row wrapping and vertical scroll without overlap.
 
 #### 6.2 Creature rendering
 
 THE system SHALL render each classified package as its corresponding creature SVG, applying the visual properties specified in the haunted design system:
-- Tombstone: engraved package name, "Last seen YYYY", static
-- Zombie: sickly green, slow horizontal sway animation
-- Vampire: size and colour driven by CVE severity; idle still, wing-flap on hover/focus
-- Ghost: transparency driven by majors-behind count, slow vertical drift animation
-- Lantern: warm gold glow, gentle flame-flicker animation
-- Unknown: distinct muted appearance with warning icon
+- Tombstone: engraved package name in serif font, "Last seen YYYY", static; cracked variant for packages ≥ 5 years old
+- Zombie: zombie hand rising from soil holding the package tag; sickly green, slow horizontal sway animation
+- Vampire: coffin with red eyes; size and eye colour driven by CVE severity; idle still, wing-flap on hover/focus
+- Ghost: translucent figure with opacity driven by majors-behind count, slow vertical drift animation
+- Lantern: warm gold glow with flame-flicker animation
+- Unknown: fog-covered grave, muted, with retry button
 
 #### 6.3 Accessibility — scene
 
@@ -239,6 +247,8 @@ THE system SHALL open the autopsy panel for that package.
 
 Every clickable creature SHALL be reachable and operable by keyboard alone.
 
+A tooltip SHALL appear on hover/focus showing the package name and primary status.
+
 #### 6.5 Reduced motion
 
 WHEN the user's OS preference is `prefers-reduced-motion: reduce`,  
@@ -246,17 +256,19 @@ THE system SHALL suppress all creature animations.
 
 #### 6.6 Haunting score display
 
-THE system SHALL display the haunting score prominently in the scene with `aria-label="Haunting score: <n> out of 100"`. The score element's colour SHALL interpolate between `--dg-score-safe` (0) and `--dg-score-doom` (100).
+THE system SHALL display the haunting score as a moon-phase/blood-moon gauge with a verdict label (e.g. "Peaceful meadow", "Restless", "Cursed", "Abandon all hope") and counts per creature kind that double as filter chips.
+
+The score element carries `aria-label="Haunting score: <n> out of 100"`. The colour interpolates between `--dg-score-safe` (0) and `--dg-score-doom` (100).
 
 #### 6.7 Loading ("digging") state
 
 WHILE scanning is in progress,  
-THE system SHALL display a "digging" loading state with per-package progress indication. The scene SHALL not be interactive during loading.
+THE system SHALL display the Mort mascot in a digging animation, showing the name of the package currently being exhumed and a progress count (e.g. "Exhuming 3 / 24"). The scene SHALL not be interactive during loading.
 
 #### 6.8 Empty state
 
 WHEN no `package.json` has been submitted yet,  
-THE system SHALL display an empty-state prompt inviting the user to choose an input method.
+THE system SHALL display the Mort mascot in an idle pose with the empty-state prompt inviting the user to choose an input method.
 
 #### 6.9 Error state
 
@@ -276,10 +288,10 @@ THE system SHALL display:
 - Deprecation message (if any)
 - All CVEs with: vulnerability ID, summary, severity label, CVSS score, and a link to `osv.dev/vulnerability/<id>`
 - Number of major versions behind latest
-- Resurrection ritual (see 7.2)
+- Resurrection ritual (see 7.2 and 7.3)
 - All matched classification conditions (even non-primary ones)
 
-#### 7.2 Resurrection ritual
+#### 7.2 Resurrection ritual command
 
 THE system SHALL display a "resurrection ritual" section in the autopsy panel, consisting of:
 - The curated replacement package name from `src/core/replacements.ts`, if one exists
@@ -288,14 +300,27 @@ THE system SHALL display a "resurrection ritual" section in the autopsy panel, c
 IF no replacement is curated,  
 THE system SHALL display `npm install <package-name>@latest` as the default ritual.
 
-#### 7.3 Panel accessibility
+#### 7.3 "Perform the ritual" interaction
+
+FOR creatures that have a known fix (a curated replacement, or a Ghost/Vampire where upgrading to latest resolves the issue),  
+THE system SHALL display a "Perform the ritual" button in the autopsy panel.
+
+WHEN the user activates this button:
+1. The creature SHALL animate dissolving into light (a lantern rises in its place).
+2. That package SHALL be marked as resolved in a what-if overlay — it re-classifies as a Lantern for scoring purposes.
+3. The haunting score SHALL animate down to reflect the new what-if state.
+4. The ritual SHALL be added to the "Rituals tray".
+
+The what-if state is overlay-only; the original scan data is unchanged.
+
+#### 7.4 Panel accessibility
 
 The autopsy panel SHALL use `role="dialog"` and `aria-labelledby` pointing to the package name heading.  
 WHEN the panel opens, focus SHALL move to the first interactive element inside it.  
 WHEN the panel closes, focus SHALL return to the creature that triggered it.  
 WHILE the panel is open, THE system SHALL trap focus within the panel.
 
-#### 7.4 Panel close
+#### 7.5 Panel close
 
 WHEN the user presses Escape or activates the close button,  
 THE system SHALL close the autopsy panel.
@@ -305,7 +330,8 @@ THE system SHALL close the autopsy panel.
 #### 8.1 Filter by creature type
 
 THE system SHALL provide filter controls to show only packages of a selected creature type (or all types).  
-Filter buttons SHALL use `aria-pressed` to indicate their active state.
+Filter buttons SHALL use `aria-pressed` to indicate their active state.  
+Each filter button SHALL show a count of packages of that type.
 
 #### 8.2 Sort
 
@@ -350,7 +376,7 @@ THE system SHALL open the autopsy panel for that creature, identically to a mous
 
 #### 10.3 Focus management
 
-THE system SHALL manage focus across view transitions (panel open/close, view toggle) as specified in requirements 7.3 and 9.3.
+THE system SHALL manage focus across view transitions (panel open/close, view toggle) as specified in requirements 7.4 and 9.3.
 
 ### 11. Shareable URL
 
@@ -431,3 +457,74 @@ THE tool SHALL fetch full health data for the specified package and version and 
 The MCP server SHALL run as a Node.js stdio process (`mcp/index.ts`) and SHALL import `src/core` modules directly.  
 The MCP server SHALL NOT import from `src/ui/`.  
 The MCP server SHALL use Node.js `fetch` (18+) as the Fetcher, subject to the same 10-second timeout rule (requirement 3.2).
+
+### 15. Landing Experience
+
+#### 15.1 Hero scene
+
+WHEN the page loads in the empty state,  
+THE system SHALL display a full-width night graveyard hero scene built in hand-written SVG/CSS featuring: a moon, drifting fog layers, a silhouetted iron gate, and distant dead trees. No external images are used.
+
+#### 15.2 Pitch line
+
+THE system SHALL display the one-line pitch "Your package.json is a graveyard. See which dependencies are already dead." prominently in the hero.
+
+#### 15.3 Sample projects
+
+THE system SHALL display a row of one-click sample project buttons labelled "Exhume a famous project" below the hero pitch. At least three sample package.json files SHALL be bundled in `src/data/samples/` and work without any network requests.
+
+### 16. Mascot: Mort
+
+#### 16.1 Mort appearance
+
+THE system SHALL include "Mort", a friendly gravedigger ghost with a lantern, as an inline SVG component (`src/ui/components/Mort.tsx`). Mort appears in: the app header, the loading state, the empty state, and the browser favicon.
+
+#### 16.2 Loading animation
+
+WHILE scanning, Mort SHALL play a digging animation showing the name of the package currently being exhumed and a progress count.
+
+#### 16.3 Lantern score reflection
+
+Mort's lantern colour SHALL reflect the current haunting score band (green → amber → red), using `--dg-*` tokens.
+
+### 17. Rituals: What-If Overlay
+
+#### 17.1 Rituals tray
+
+THE system SHALL maintain a "Rituals performed" tray that lists all resurrection rituals applied in the current session. The tray SHALL provide: a "Copy all npm commands" button, a "Download patched package.json" button, and an "Undo" button per ritual.
+
+#### 17.2 What-if score animation
+
+WHEN a ritual is applied, the haunting score SHALL animate from the current value to the new what-if value.
+
+#### 17.3 Undo restores original
+
+WHEN all rituals are undone, the report SHALL exactly match the original scan result.
+
+#### 17.4 Core ritual logic
+
+Applying a ritual to a manifest SHALL be implemented as a pure function in `src/core/rituals.ts`. The property test SHALL assert: applying any ritual never increases the score. Undoing all rituals returns the original report exactly.
+
+### 18. Honest Data Popover
+
+#### 18.1 "How we judge the dead" popover
+
+THE system SHALL provide a small popover (triggered by a button near the score display) explaining the classification thresholds and data sources (npm registry, npm downloads API, OSV.dev).
+
+### 19. Quality and Responsive Layout
+
+#### 19.1 Responsive breakpoints
+
+The UI SHALL be usable at viewport widths from 360 px to 1920 px.
+
+#### 19.2 Keyboard accessibility
+
+All interactive elements SHALL be keyboard-reachable with a visible focus indicator.
+
+#### 19.3 No layout shift
+
+There SHALL be no cumulative layout shift when scan results arrive.
+
+#### 19.4 No console errors
+
+The app SHALL produce no unhandled errors or console warnings in normal operation.

@@ -1,0 +1,94 @@
+/* FilterBar.css — only --dg-* tokens */
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  flex-wrap: wrap;
+}
+
+.filter-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.filter-bar-label {
+  font-size: var(--dg-text-sm);
+  color: var(--dg-text-muted);
+  white-space: nowrap;
+}
+
+.filter-bar-select {
+  background: var(--dg-surface-raised);
+  border: 1px solid var(--dg-border);
+  border-radius: 6px;
+  color: var(--dg-text-primary);
+  font-size: var(--dg-text-sm);
+  font-family: var(--dg-font-ui);
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  transition: border-color var(--dg-duration-fast);
+}
+
+.filter-bar-select:hover,
+.filter-bar-select:focus {
+  border-color: var(--dg-accent);
+  outline: 2px solid var(--dg-accent);
+  outline-offset: 1px;
+}
+
+.filter-bar-count {
+  font-size: var(--dg-text-xs);
+  color: var(--dg-text-muted);
+}
+
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--dg-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.view-toggle-btn {
+  padding: 0.4rem 0.8rem;
+  background: var(--dg-surface);
+  border: none;
+  color: var(--dg-text-muted);
+  font-size: var(--dg-text-sm);
+  font-family: var(--dg-font-ui);
+  cursor: pointer;
+  transition: all var(--dg-duration-fast);
+  border-right: 1px solid var(--dg-border);
+}
+
+.view-toggle-btn:last-child {
+  border-right: none;
+}
+
+.view-toggle-btn:hover,
+.view-toggle-btn:focus {
+  background: var(--dg-surface-raised);
+  color: var(--dg-text-primary);
+  outline: none;
+}
+
+.view-toggle-btn--active,
+.view-toggle-btn[aria-pressed="true"] {
+  background: var(--dg-accent);
+  color: var(--dg-text-primary);
+}
+
+.view-toggle-btn:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: -2px;
+}

@@ -336,6 +336,34 @@ export function encodeShareState(state: ShareState): string
 export function decodeShareState(fragment: string): ShareState | null
 ```
 
+### `src/core/rituals.ts`
+
+```typescript
+// A single applied resurrection ritual
+export interface AppliedRitual {
+  packageName: string;
+  npmCommand: string;       // e.g. "npm install date-fns"
+  patchedVersion: string;   // version applied (e.g. "latest")
+}
+
+// Apply a ritual to a list of creatures: re-classifies the target as a Lantern
+// Returns a new Creature[] (original unchanged)
+export function applyRitual(creatures: Creature[], ritual: AppliedRitual): Creature[]
+
+// Undo all rituals: returns the original creatures
+export function undoAllRituals(original: Creature[], _rituals: AppliedRitual[]): Creature[]
+
+// Generate the patched package.json text with rituals applied
+export function patchedManifest(originalJson: string, rituals: AppliedRitual[]): string
+```
+
+### `src/data/samples/`
+
+Three bundled sample `package.json` files for zero-network demo mode:
+- `legacy.json` — 2016-era Express app with deprecated packages (request, moment, node-uuid, left-pad, gulp-util, node-sass, tslint, etc.)
+- `midage.json` — Mid-age React app with some ghost/outdated packages
+- `modern.json` — Modern healthy app with up-to-date dependencies
+
 ---
 
 ## Data Flow
