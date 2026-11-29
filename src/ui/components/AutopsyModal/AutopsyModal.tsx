@@ -71,11 +71,18 @@ export function AutopsyModal({ creature, onClose, onRitual, appliedRituals }: Au
 
   const kind = creature.classification.primaryKind;
   const replacement = getSuggestedReplacement(creature.name);
+  // An upgrade ritual is a no-op when the installed version already is the
+  // latest release — offering it would mark a dead package "fixed" for free.
+  const upgradeIsNoop = creature.installedVersion === creature.latestVersion;
   const ritualCommand = replacement
     ? `npm install ${replacement}`
     : `npm install ${creature.name}@latest`;
   const patchedVersion = replacement ? 'latest' : 'latest';
-  const hasRitual = !appliedRituals.has(creature.name) && kind !== 'unknown' && kind !== 'lantern';
+  const hasRitual =
+    !appliedRituals.has(creature.name) &&
+    kind !== 'unknown' &&
+    kind !== 'lantern' &&
+    (replacement != null || !upgradeIsNoop);
   const isApplied = appliedRituals.has(creature.name);
 
   const kindIcon: Record<string, string> = {
@@ -91,6 +98,7 @@ export function AutopsyModal({ creature, onClose, onRitual, appliedRituals }: Au
       packageName: creature!.name,
       npmCommand: ritualCommand,
       patchedVersion,
+      ...(replacement ? { replacementName: replacement } : {}),
     });
     onClose();
   }

@@ -9,6 +9,7 @@ export interface AppliedRitual {
   packageName: string;
   npmCommand: string;    // e.g. "npm install date-fns"
   patchedVersion: string; // version applied (e.g. "latest")
+  replacementName?: string; // when the ritual swaps in a different package
 }
 
 /**
@@ -68,23 +69,24 @@ export function patchedManifest(originalJson: string, rituals: AppliedRitual[]):
   const manifest = JSON.parse(JSON.stringify(parsed)) as Record<string, unknown>;
 
   for (const ritual of rituals) {
-    const { packageName, patchedVersion } = ritual;
-    // Try dependencies first, then devDependencies
-    const deps = manifest['dependencies'];
-    if (deps != null && typeof deps === 'object' && !Array.isArray(deps)) {
-      const depsObj = deps as Record<string, string>;
-      if (packageName in depsObj) {
-        depsObj[packageName] = patchedVersion;
-        continue;
-      }
-    }
-    const devDeps = manifest['devDependencies'];
-    if (devDeps != null && typeof devDeps === 'object' && !Array.isArray(devDeps)) {
-      const devDepsObj = devDeps as Record<string, string>;
-      if (packageName in devDepsObj) {
-        devDepsObj[packageName] = patchedVersion;
-      }
-    }
+    const { packageName, patchedVersion, replacementName } = ritual;
+    // A replacement ritual swaps the dependency itself: the old package must
+    // leave the manifest and the replacement enters with the patched version.
+    const installName = replacementName && replacementName !== packageName
+      ? replacementName
+      : packageName;
+
+    const patchDeps = (obj: unknown): boolean => {
+      if (obj == null || typeof obj !== 'object' || Array.isArray(obj)) return false;
+      const depsObj = obj as Record<string, string>;
+      if (!(packageName in depsObj)) return false;
+      delete depsObj[packageName];
+      depsObj[installName] = patchedVersion;
+      return true;
+    };
+
+    if (patchDeps(manifest['dependencies'])) continue;
+    patchDeps(manifest['devDependencies']);
   }
 
   return JSON.stringify(manifest, null, 2);
