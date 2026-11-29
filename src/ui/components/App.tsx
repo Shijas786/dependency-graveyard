@@ -22,6 +22,16 @@ import { computeScore } from '../../core/score.ts';
 import type { SortKey } from './FilterBar/FilterBar.tsx';
 import { sortCreatures } from './FilterBar/FilterBar.tsx';
 
+/** djb2 hex hash — enough to detect corrupted share content, not crypto. */
+function contentHash(text: string): string {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) {
+    h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(16);
+}
+
+
 import { Mort } from './Mort.tsx';
 import { Hero } from './Hero.tsx';
 import { InputPanel } from './InputPanel/InputPanel.tsx';
@@ -82,16 +92,25 @@ export default function App() {
   // Share URL
   const { saveShare } = useShare((state: ShareState) => {
     if (state.mode === 'github' && state.githubUrl) {
-      // Will be scanned via InputPanel
+      void restoreGithubScan(state.githubUrl);
     } else if (state.mode === 'content' && state.compressedContent) {
-      try {
-        const json = atob(state.compressedContent);
-        scan.scan(json);
-      } catch {
-        // Invalid share state — ignore
-      }
+      scan.scan(state.compressedContent);
     }
   });
+
+  // A GitHub share link is restored by fetching the repo's package.json
+  // again — the link must reproduce the scan without any manual input.
+  async function restoreGithubScan(url: string) {
+    try {
+      const { fetchGithubPackageJson } = await import('../../core/github.ts');
+      const result = await fetchGithubPackageJson(url, (u, init) => fetch(u, init));
+      if (result.ok) {
+        scan.scan(result.value);
+      }
+    } catch {
+      // Network failure on restore — leave the app idle
+    }
+  }
 
   // Sync score with ambient sound level
   const displayScore = appliedRituals.length > 0 ? computeScore(ritualCreatures) : scan.score;
@@ -131,8 +150,8 @@ export default function App() {
     setRitualCreatures([]);
     setActiveFilter('all');
     scan.scan(json);
-    // Save to URL fragment
-    saveShare({ mode: 'content', compressedContent: btoa(json) });
+    // Save to URL fragment — raw JSON; encodeShareState does the base64url
+    saveShare({ mode: 'content', contentHash: contentHash(json), compressedContent: json });
   }
 
   function handleGithubScan(url: string, json: string) {
