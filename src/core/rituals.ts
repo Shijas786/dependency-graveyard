@@ -88,7 +88,10 @@ export function patchedManifest(originalJson: string, rituals: AppliedRitual[]):
           for (const obj of [manifest['dependencies'], manifest['devDependencies']]) {
             if (obj != null && typeof obj === 'object' && !Array.isArray(obj)) {
               const pin = (obj as Record<string, string>)[installName];
-              if (typeof pin === 'string') return pin;
+              // Only reuse registry-style pins. A file:/git/workspace spec
+              // (a local fixture) must never be copied into the manifest as
+              // if it were the recommended registry package.
+              if (typeof pin === 'string' && !pin.includes(':')) return pin;
             }
           }
           return null;
